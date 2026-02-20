@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="https://ui-avatars.com/api/?name=MD&background=d4f265&color=1f1f2e&size=192">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%231f1f2e'/%3E%3Cpath d='M25 30h50v5H25zm0 15h50v5H25zm0 15h35v5H25z' fill='%23d4f265'/%3E%3Ccircle cx='70' cy='60' r='3' fill='%23d4f265'/%3E%3C/svg%3E">
+
+    <meta name="theme-color" content="#1f1f2e">
+    <title>My Diary Dashboard</title>
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Nanum+Pen+Script&display=swap"
+        rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+        crossorigin="anonymous" referrerpolicy="no-referrer">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <!-- Quill Editor (WYSIWYG) -->
+    <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/quill@1.3.6/dist/quill.min.js"></script>
+    <!-- Firebase SDKs (Compat for v8 syntax) -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="drawing-mode.css">
+    <link rel="stylesheet" href="mobile-override.css">
+
+    <style>
+        /* iOS 홈 화면 실행 시 상태바 겹침 방지 */
+        @media all and (display-mode: standalone) {
+
+            .sidebar,
+            .main-content {
+                padding-top: env(safe-area-inset-top);
+            }
+        }
+
+
+        .col-span-2 {
+            grid-column: span 2;
+        }
+
+        /* TO-DO GRID LAYOUT (Matches Sticky Note Grid) */
+        .todo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 20px;
+            padding: 10px;
+        }
+
+        /* --- NEW: Zen Mode Button --- */
+        .btn-zen {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: none;
+            background: #fff;
+            color: #6c5ce7;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: 10px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .btn-zen:hover {
+            background: #6c5ce7;
+            color: #fff;
+            transform: rotate(90deg);
+        }
+
+        /* --- Zen Mode Active Styles --- */
+        body.zen-mode .sidebar {
+            display: none !important;
+        }
+
+        /* --- Notification Active Styles --- */
+        .btn-zen.active {
+            background: #6c5ce7;
+            color: white;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        body.zen-mode .main-content {
+            margin-left: 0 !important;
+            width: 100% !important;
+            max-width: 1200px;
+            /* 너무 넓어지지 않도록 중앙 정렬 */
+            margin: 0 auto !important;
+        }
+
+        body.zen-mode .btn-zen {
+            background: #6c5ce7;
+            color: white;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        /* --- Quill Editor Customization --- */
+        .ql-toolbar {
+            border-top-left-radius: 8px;
+            border-top-right-radius: 8px;
+            border-color: #e2e8f0 !important;
+            background-color: #f8fafc;
+        }
+
+        .ql-container {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1rem;
+            border-bottom-left-radius: 8px;
+            border-bottom-right-radius: 8px;
+            border-color: #e2e8f0 !important;
+            background: #fff;
+        }
+
+        .ql-editor {
+            min-height: 200px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        /* --- STICKY NOTE STYLES --- */
+        .sticky-note-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 20px;
+            padding: 10px;
+        }
+
+        .sticky-note {
+            background-color: var(--note-bg, #fef3bd);
+            padding: 20px;
+            min-height: 160px;
+            aspect-ratio: 1 / 1;
+            box-shadow: 8px 15px 25px rgba(0, 0, 0, 0.08);
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            overflow: visible;
+            font-family: 'Outfit', cursive;
+            transform: rotate(var(--note-rotate, 0deg));
+
+            /* Container Query for proportional font resizing */
+            container-type: both;
+        }
+
+        /* Classic High-Profile Push Pin (Thumbtack) v4 */
+        .thumbtack-3d {
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%) rotate(-5deg);
+            width: 14px;
+            height: 14px;
+            /* Head (Top Cap) - Cylindrical with rounded top */
+            background: radial-gradient(circle at 30% 30%, #ff8e8e 0%, #d63031 60%, #8e1b1b 100%);
+            border-radius: 40% 40% 45% 45%;
+            box-shadow:
+                inset 1px 1px 3px rgba(255, 255, 255, 0.4),
+                inset -1px -1px 3px rgba(0, 0, 0, 0.3),
+                0 3px 4px rgba(0, 0, 0, 0.2);
+            z-index: 30;
+        }
+
+        /* Body (Waist + Flared Base) */
+        .thumbtack-3d::before {
+            content: '';
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 12px;
+            height: 12px;
+            /* Tapered body shape: narrow waist, flared bottom */
+            background: linear-gradient(to right, #b71515, #ff4d4d 30%, #d63031 50%, #b71515 100%);
+            clip-path: polygon(20% 0%, 80% 0%, 100% 100%, 0% 100%);
+            border-radius: 0 0 40% 40%;
+            box-shadow: 0 5px 8px rgba(0, 0, 0, 0.3);
+            z-index: 29;
+        }
+
+        /* Needle & Shadow */
+        .thumbtack-3d::after {
+            content: '';
+            position: absolute;
+            bottom: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            height: 20px;
+            background: linear-gradient(to right, #bdc3c7, #7f8c8d);
+            z-index: 28;
+            /* Shadow projection on paper */
+            box-shadow: 2px 5px 5px rgba(0, 0, 0, 0.4);
+            border-radius: 0 0 50% 50%;
+        }
+
+        .sticky-note::before {
+            /* Improved Tape Effect */
+            content: '';
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%) rotate(var(--tape-rotate, 0deg));
+            width: 45%;
+            height: 24px;
+            background-color: var(--tape-color, rgba(255, 255, 255, 0.4));
+            backdrop-filter: blur(2px);
+            -webkit-backdrop-filter: blur(2px);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            z-index: 5;
+        }
+
+        /* Hide tape if pin exists to avoid visual clutter */
+        .sticky-note:has(.thumbtack-3d)::before {
+            display: none;
+        }
+
+        /* Different tape colors */
+        .sticky-note.tape-pink::before {
+            --tape-color: rgba(255, 182, 193, 0.4);
+        }
+
+        .sticky-note.tape-blue::before {
+            --tape-color: rgba(173, 216, 230, 0.4);
+        }
+
+        .sticky-note.tape-green::before {
+            --tape-color: rgba(144, 238, 144, 0.4);
+        }
+
+        .sticky-note.tape-purple::before {
+            --tape-color: rgba(221, 160, 221, 0.4);
+        }
+
+        .sticky-note-title {
+            font-weight: 800;
+            font-size: clamp(1rem, 12cqw, 20rem);
+            margin-bottom: 10px;
+            color: rgba(0, 0, 0, 0.7);
+            border-bottom: 2px dashed rgba(0, 0, 0, 0.1);
+            padding-bottom: 5px;
+            line-height: 1.2;
+        }
+
+        .sticky-note-content {
+            font-size: clamp(0.85rem, 8cqw, 15rem);
+            color: rgba(0, 0, 0, 0.6);
+            flex: 1;
+            overflow: hidden;
+            line-height: 1.4;
+        }
+
+        /* --- To-Do Mode (No Checklist) Styles --- */
+        .sticky-note.todo-mode {
+            justify-content: center;
+            text-align: center;
+        }
+
+        .sticky-note.todo-mode .sticky-note-title {
+            font-family: 'Nanum Pen Script', cursive;
+            font-size: clamp(1.8rem, 24cqw, 40rem);
+            margin-bottom: 5px;
+            color: rgba(0, 0, 0, 0.85);
+            border-bottom: none;
+            padding: 0 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+        }
+
+        .sticky-note.todo-mode .sticky-note-content {
+            display: none;
+        }
+
+        .sticky-note.todo-mode .sticky-note-date {
+            position: absolute;
+            bottom: 15px;
+            right: 20px;
+            margin: 0;
+        }
+
+        .sticky-note-date {
+            font-size: 0.7rem;
+            color: rgba(0, 0, 0, 0.4);
+            text-align: right;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- 모바일용 사이드바 오버레이 -->
+    <div id="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+    <div class="container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <div class="logo-icon"><i class="fa-solid fa-book-open"></i></div>
+                <h2>MyDiary</h2>
+                <button id="sidebar-toggle" class="btn-toggle-sidebar"><i
+                        class="fa-solid fa-bars-staggered"></i></button>
+            </div>
+
+            <nav class="menu">
+                <a href="#" class="menu-item active" data-target="view-dashboard">
+                    <i class="fa-solid fa-border-all"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="menu-item" data-target="view-diary">
+                    <i class="fa-solid fa-book"></i>
+                    <span>Diary</span>
+                </a>
+                <a href="#" class="menu-item" data-target="view-calendar">
+                    <i class="fa-solid fa-calendar"></i>
+                    <span>Calendar</span>
+                </a>
+                <a href="#" class="menu-item" data-target="view-events">
+                    <i class="fa-solid fa-bell"></i>
+                    <span>Events</span>
+                </a>
+                <a href="#" class="menu-item" data-target="view-todo">
+                    <i class="fa-solid fa-note-sticky"></i>
+                    <span>Memos</span>
+                </a>
+                <a href="#" class="menu-item" data-target="view-exercise">
+                    <i class="fa-solid fa-person-running"></i>
+                    <span>Exercise</span>
+                </a>
+                <a href="#" class="menu-item" data-target="view-finance">
+                    <i class="fa-solid fa-wallet"></i>
+                    <span>Finance</span>
+                </a>
+                <a href="#" class="menu-item" id="menu-settings" data-target="view-settings">
+                    <i class="fa-solid fa-gear"></i>
+                    <span>Settings</span>
+                </a>
+                <div style="margin-top:auto; padding: 20px; font-size: 0.7rem; color: #b2bec3; opacity: 0.5;">v1.2.6
+                    (Mobile Optimized)</div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="top-bar">
+                <div class="welcome-text">
+                    <h1 id="page-title">Dashboard</h1>
+                </div>
+                <div class="header-actions">
+
+                    <!-- NEW: Zen Mode Button -->
+                    <button class="btn-zen" title="Zen Mode"><i class="fa-solid fa-leaf"></i></button>
+                </div>
+            </header>
+
+            <!-- ================= VIEWS ================= -->
+
+            <!-- VIEW: DASHBOARD -->
+            <section id="view-dashboard" class="view-section active">
+                <div class="dashboard-custom-layout">
+
+                    <!-- TOP ROW: 4 Columns -->
+                    <div class="dash-row-top">
+                        <!-- 1. To-Do Summary -->
+                        <div class="card summary-card" onclick="openMemoModal()" style="cursor: pointer;">
+                            <div class="card-header-simple">
+                                <div class="icon-box purple"><i class="fa-solid fa-note-sticky"></i></div>
+                                <button class="btn-icon">+</button>
+                            </div>
+                            <div id="recent-memos-dash" class="recent-items"
+                                style="padding:10px; font-size:0.85rem; color:var(--text-light);"></div>
+                            <div class="summary-data">
+                                <p>TASKS</p>
+                                <h2 id="dash-todo-count">0</h2>
+                            </div>
+                        </div>
+
+                        <!-- 2. Finance Summary -->
+                        <div class="card summary-card" onclick="openModal('finance')" style="cursor: pointer;">
+                            <div class="card-header-simple">
+                                <div class="icon-box green"><i class="fa-solid fa-wallet"></i></div>
+                                <button class="btn-icon">+</button>
+                            </div>
+                            <div id="recent-finance" class="recent-items"></div>
+                            <div class="summary-data">
+                                <p>BALANCE</p>
+                                <h2 id="dash-balance-count">$0</h2>
+                            </div>
+                        </div>
+
+                        <!-- 3. Exercise Summary -->
+                        <div class="card summary-card" onclick="openModal('exercise')" style="cursor: pointer;">
+                            <div class="card-header-simple">
+                                <div class="icon-box red"><i class="fa-solid fa-fire"></i></div>
+                                <button class="btn-icon">+</button>
+                            </div>
+                            <div id="recent-exercise" class="recent-items"></div>
+                            <div class="summary-data">
+                                <p>ACTIVE</p>
+                                <h2 id="dash-exercise-duration">0</h2>
+                            </div>
+                        </div>
+
+                        <!-- 4. Calendar (Mini) -->
+                        <div class="card calendar-card" id="mini-calendar-widget" style="cursor: pointer;">
+                            <div class="calendar-header">
+                                <button onclick="event.stopPropagation(); changeMonth(-1)">&lt;</button>
+                                <span id="mini-calendar-month">August</span>
+                                <button onclick="event.stopPropagation(); changeMonth(1)">&gt;</button>
+                            </div>
+                            <div class="calendar-grid" id="mini-calendar-grid">
+                                <!-- JS Generated -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- BOTTOM ROW: 2 Columns -->
+                    <div class="dash-row-bottom">
+                        <!-- Weekly Activity Chart -->
+                        <div class="card chart-section">
+                            <div class="card-header">
+                                <h3>Weekly Activity</h3>
+                                <select class="dropdown">
+                                    <option>This Week</option>
+                                </select>
+                            </div>
+                            <div class="chart-wrapper">
+                                <canvas id="activityChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Events List -->
+                        <div class="card events-section">
+                            <div class="card-header">
+                                <h3>Events</h3>
+                                <button class="btn-icon" onclick="openModal('events')">+</button>
+                            </div>
+                            <div id="dash-events-list" class="dash-events-container">
+                                <!-- Events Injected Here -->
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+
+
+            <!-- VIEW: DIARY -->
+            <section id="view-diary" class="view-section hidden">
+                <div class="section-header">
+                    <h2>My Diary</h2>
+                    <div style="display:flex; gap:10px;">
+                        <button id="btn-diary-delete-selected" class="btn-primary hidden"
+                            onclick="deleteSelectedDiaryItems()" style="background: #ff7675; color: white;"><i
+                                class="fa-solid fa-trash"></i> Delete (<span id="diary-select-count">0</span>)</button>
+                        <button class="btn-secondary" onclick="window.showDiaryArchive()" title="Archive"
+                            style="padding: 8px 15px;"><i class="fa-solid fa-archive"></i> Archive</button>
+                        <button class="btn-primary" onclick="openModal('diary')">+ New Entry</button>
+                    </div>
+                </div>
+                <div id="diary-list" class="diary-book-container">
+                    <!-- Diary items will be rendered here -->
+                </div>
+                <div id="diary-empty" class="section-placeholder">
+                    <i class="fa-solid fa-book-open"></i>
+                    <h3>No Entries Yet</h3>
+                    <p>Start writing your first memory.</p>
+                </div>
+            </section>
+
+            <!-- VIEW: FINANCE (Redesign) -->
+            <section id="view-finance" class="view-section hidden">
+                <div class="section-header" style="display:flex; justify-content:space-between; align-items:center;">
+                    <h2>Finance Dashboard</h2>
+                    <div style="display:flex; gap:10px;">
+                        <button class="btn-secondary" onclick="window.showCurrentMonthSummary()" title="Archive"
+                            style="padding: 8px 15px;"><i class="fa-solid fa-archive"></i> Archive</button>
+                        <button class="btn-primary" onclick="openModal('finance')">+ Add Transaction</button>
+                    </div>
+                </div>
+
+                <!-- 1. Stats Row -->
+                <div class="finance-stats-row">
+                    <div class="card fin-stat-card balance">
+                        <div class="icon-box-small blue"><i class="fa-solid fa-wallet"></i></div>
+                        <div class="stat-info">
+                            <p>Total Balance</p>
+                            <h3 id="fin-total-balance">₩0</h3>
+                        </div>
+                    </div>
+                    <div class="card fin-stat-card income">
+                        <div class="icon-box-small green"><i class="fa-solid fa-arrow-up"></i></div>
+                        <div class="stat-info">
+                            <p>Total Income</p>
+                            <h3 id="fin-total-income">₩0</h3>
+                        </div>
+                    </div>
+                    <div class="card fin-stat-card expense">
+                        <div class="icon-box-small red"><i class="fa-solid fa-arrow-down"></i></div>
+                        <div class="stat-info">
+                            <p>Total Expense</p>
+                            <h3 id="fin-total-expense">₩0</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Main Grid -->
+                <div class="finance-main-grid">
+                    <!-- Cash Flow -->
+                    <div class="card fin-chart-card flow-chart" style="min-height: 320px;">
+                        <div class="card-header-simple" style="margin-bottom:10px;">
+                            <h3 id="fin-cal-month">Finance Calendar</h3>
+                            <div style="display:flex; gap:5px;">
+                                <button onclick="showCurrentMonthSummary()"
+                                    style="border:none; background:none; cursor:pointer; color:var(--text-light); margin-right:5px;"
+                                    title="Monthly Summary"><i class="fa-solid fa-chart-pie"></i></button>
+                                <button onclick="changeFinMonth(-1)"
+                                    style="border:none; background:none; cursor:pointer; color:var(--text-light);"><i
+                                        class="fa-solid fa-chevron-left"></i></button>
+                                <button onclick="resetFinCalendar()"
+                                    style="border:none; background:none; cursor:pointer; font-size:0.8rem; font-weight:600; color:var(--secondary-accent);">Today</button>
+                                <button onclick="changeFinMonth(1)"
+                                    style="border:none; background:none; cursor:pointer; color:var(--text-light);"><i
+                                        class="fa-solid fa-chevron-right"></i></button>
+                            </div>
+                        </div>
+                        <div id="finance-calendar-grid" class="calendar-grid" style="font-size: 0.9rem; gap: 5px;">
+                            <!-- JS Generated -->
+                        </div>
+                    </div>
+
+                    <!-- Breakdown -->
+                    <div class="card fin-chart-card breakdown-chart">
+                        <div class="card-header-simple">
+                            <h3>Expense Breakdown</h3>
+                        </div>
+                        <div class="chart-wrapper-responsive"
+                            style="height: 220px; display:flex; justify-content:center;">
+                            <canvas id="financeBreakdownChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Recent List -->
+                    <div class="card fin-recent-card">
+                        <div class="card-header-simple">
+                            <h3>Recent Transactions</h3>
+                            <button class="btn-icon" onclick="openModal('finance')">+</button>
+                        </div>
+                        <div id="finance-recent-list" class="recent-list-scrollable">
+                            <!-- JS Generated -->
+                        </div>
+                        <div id="finance-empty" class="section-placeholder hidden" style="height:150px;">
+                            <i class="fa-solid fa-wallet"></i>
+                            <p>No records found.</p>
+                        </div>
+                    </div>
+
+                    <!-- Monthly Bar Chart -->
+                    <div class="card fin-chart-card monthly-chart">
+                        <div class="card-header-simple">
+                            <h3>Monthly Net Savings</h3>
+                        </div>
+                        <div class="chart-wrapper-responsive">
+                            <canvas id="financeBarChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW: CALENDAR (FULL) -->
+            <section id="view-calendar" class="view-section hidden">
+                <div class="card full-calendar-container">
+                    <div class="full-calendar-header">
+                        <h2 id="calendar-month-year">August 2026</h2>
+                        <div class="fc-actions">
+                            <button class="btn-light" onclick="resetCalendar()">Today</button>
+                            <button class="btn-arrow" onclick="changeMonth(-1)">&lt;</button>
+                            <button class="btn-arrow" onclick="changeMonth(1)">&gt;</button>
+                        </div>
+                    </div>
+                    <div class="full-calendar-grid" id="full-calendar-grid">
+                        <!-- Calendar generated by JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW: EVENTS -->
+            <section id="view-events" class="view-section hidden">
+                <div class="section-header" style="justify-content: flex-end;">
+                    <div style="display:flex; gap:10px; align-items:center;">
+                        <div class="view-toggle-group"
+                            style="display:flex; background:#f1f2f6; padding:4px; border-radius:12px; margin-right:10px;">
+                            <button id="btn-view-weekly" class="btn-toggle active" onclick="setEventsView('weekly')"
+                                style="padding:6px 15px; border:none; border-radius:8px; font-size:0.85rem; font-weight:600; cursor:pointer; background:#fff; box-shadow:0 2px 5px rgba(0,0,0,0.05);">Weekly</button>
+                            <button id="btn-view-list" class="btn-toggle" onclick="setEventsView('all')"
+                                style="padding:6px 15px; border:none; border-radius:8px; font-size:0.85rem; font-weight:600; cursor:pointer; background:transparent; color:#636e72;">All
+                                Events</button>
+                        </div>
+                        <button class="btn-secondary" onclick="openModal('time_capsule')"
+                            style="background:#6c5ce7; color:white;"><i class="fa-solid fa-box-archive"></i> Time
+                            Capsule</button>
+                        <button class="btn-primary" onclick="openModal('events')">+ Add Event</button>
+                    </div>
+                </div>
+
+                <!-- NEW: Weekly Navigation -->
+                <div class="week-navigation-bar"
+                    style="display:flex; align-items:center; margin-bottom:20px; background:#fff; padding:15px; border-radius:20px; box-shadow:0 4px 15px rgba(0,0,0,0.03);">
+                    <div style="flex:1;"></div>
+                    <div style="display:flex; gap:10px; align-items:center;">
+                        <button class="btn-arrow" onclick="changeEventsWeek(-1)"
+                            style="width:36px; height:36px; border-radius:10px; border:none; background:#f1f2f6; cursor:pointer;"><i
+                                class="fa-solid fa-chevron-left"></i></button>
+                        <h3 id="events-week-display"
+                            style="margin:0; font-weight:700; font-size:1.1rem; min-width:180px; text-align:center;">
+                            February 2026</h3>
+                        <button class="btn-arrow" onclick="changeEventsWeek(1)"
+                            style="width:36px; height:36px; border-radius:10px; border:none; background:#f1f2f6; cursor:pointer;"><i
+                                class="fa-solid fa-chevron-right"></i></button>
+                    </div>
+                    <div style="flex:1; display:flex; justify-content:flex-end;">
+                        <button class="btn-light" onclick="resetEventsWeek()"
+                            style="padding:8px 15px; border-radius:10px; background:#f1f2f6; border:none; font-weight:600; cursor:pointer;">Today</button>
+                    </div>
+                </div>
+
+                <!-- Event Stats Summary -->
+                <div class="summary-row" style="margin-bottom: 25px;">
+                    <div class="card stat-card">
+                        <div class="icon-box-small blue"><i class="fa-solid fa-calendar-check"></i></div>
+                        <div class="stat-info">
+                            <p>Total Events</p>
+                            <h3 id="ev-stat-total">0</h3>
+                        </div>
+                    </div>
+                    <div class="card stat-card">
+                        <div class="icon-box-small orange"><i class="fa-solid fa-clock"></i></div>
+                        <div class="stat-info">
+                            <p>This Month</p>
+                            <h3 id="ev-stat-month">0</h3>
+                        </div>
+                    </div>
+                    <div class="card stat-card">
+                        <div class="icon-box-small purple"><i class="fa-solid fa-hourglass-half"></i></div>
+                        <div class="stat-info">
+                            <p>Nearest D-Day</p>
+                            <h3 id="ev-stat-dday">D-0</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- New Weekly Grid Container -->
+                <div id="events-weekly-grid" class="weekly-grid-outer">
+                    <!-- JS will render columns here -->
+                </div>
+
+                <!-- All Events List View (Hidden by default) -->
+                <div id="events-list-all" class="events-list-all"
+                    style="display:none; flex-direction:column; gap:15px; margin-top:10px;">
+                    <!-- JS will render list items here -->
+                </div>
+
+                <div id="events-empty" class="section-placeholder">
+                    <i class="fa-solid fa-cake-candles"></i>
+                    <h3>No Upcoming Events</h3>
+                    <p>Add important dates to remember.</p>
+                </div>
+            </section>
+
+            <section id="view-todo" class="view-section hidden">
+                <div class="section-header" style="display:flex; justify-content:space-between; align-items:center;">
+                    <h2>Memos</h2>
+                    <button class="btn-primary" onclick="openMemoModal()">+ New Memo</button>
+                </div>
+
+                <div id="todo-sticky-container" class="sticky-note-grid" style="margin-top: 20px;">
+                    <!-- Memos Rendered As Sticky Notes Here -->
+                </div>
+
+                <div id="todo-empty" class="section-placeholder">
+                    <i class="fa-solid fa-note-sticky"></i>
+                    <h3>No Memos Yet</h3>
+                    <p>Capture your thoughts and checklists.</p>
+                </div>
+            </section>
+
+            <!-- VIEW: EXERCISE -->
+            <section id="view-exercise" class="view-section hidden">
+                <div class="section-header" style="display:flex; justify-content:space-between; align-items:center;">
+                    <h2>Exercise Log</h2>
+                    <div style="display:flex; gap:10px;">
+                        <button class="btn-secondary" onclick="window.showExerciseArchive()" title="Archive"
+                            style="padding: 8px 15px;"><i class="fa-solid fa-archive"></i> Archive</button>
+                        <button class="btn-primary" onclick="openModal('exercise')">+ Log Activity</button>
+                    </div>
+                </div>
+
+                <!-- NEW: Exercise Stats Summary -->
+                <div class="exercise-stats-row">
+                    <div class="card stat-card">
+                        <div class="icon-box-small blue"><i class="fa-solid fa-clock"></i></div>
+                        <div class="stat-info">
+                            <h3 id="ex-stat-duration">0m</h3>
+                            <p>Weekly Duration</p>
+                        </div>
+                    </div>
+                    <div class="card stat-card">
+                        <div class="icon-box-small green"><i class="fa-solid fa-check-double"></i></div>
+                        <div class="stat-info">
+                            <h3 id="ex-stat-count">0</h3>
+                            <p>Total Sessions</p>
+                        </div>
+                    </div>
+                    <div class="card stat-card" onclick="showWeeklyRunningStats()" style="cursor: pointer;">
+                        <div class="icon-box-small orange" style="background: #fff3e0; color: #ff9800;"><i
+                                class="fa-solid fa-route"></i></div>
+                        <div class="stat-info">
+                            <h3 id="ex-stat-calories">0 km</h3>
+                            <p>Total Distance</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card chart-card-large">
+                    <div class="card-header-simple" style="margin-bottom:15px;">
+                        <h3>Weekly Activity</h3>
+                        <select class="dropdown">
+                            <option>This Week</option>
+                        </select>
+                    </div>
+                    <div style="position: relative; height: 200px; width: 100%;">
+                        <canvas id="exerciseChartLarge"></canvas>
+                    </div>
+                </div>
+                <div id="exercise-list" class="list-container">
+                    <!-- Logs -->
+                </div>
+                <div id="exercise-empty" class="section-placeholder">
+                    <i class="fa-solid fa-dumbbell"></i>
+                    <h3>No Activity Logs</h3>
+                    <p>Track your fitness journey.</p>
+                </div>
+            </section>
+
+            <!-- VIEW: SETTINGS -->
+            <section id="view-settings" class="view-section hidden">
+                <div class="section-header">
+                    <h2>Settings</h2>
+                </div>
+                <div class="settings-container" style="max-width: 800px; margin: 0 auto;">
+
+                    <!-- Notification Settings -->
+                    <div class="card settings-card" style="margin-bottom: 20px;">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-bell"
+                                    style="margin-right: 10px; color: var(--secondary-accent);"></i> Notifications</h3>
+                        </div>
+                        <div class="setting-item"
+                            style="display: flex; justify-content: space-between; align-items: center; padding: 15px 0; border-bottom: 1px solid #f1f2f6;">
+                            <div>
+                                <h4 style="font-size: 1rem; margin-bottom: 5px;">Enable Notifications</h4>
+                                <p style="font-size: 0.85rem; color: var(--text-light);">Receive daily reminders for
+                                    events and tasks.</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="setting-notify-toggle"
+                                    onchange="NotificationManager.toggleMasterSwitch(this.checked)">
+                                <span class="slider round"></span>
+                            </label>
+                        </div>
+                        <div class="setting-item" style="padding: 15px 0;">
+                            <p style="font-size: 0.85rem; color: var(--text-light); margin-bottom: 10px;"><i
+                                    class="fa-solid fa-circle-info" style="margin-right: 5px;"></i> You may need to
+                                grant permission in your browser
+                                settings if blocked.</p>
+                            <button class="btn-secondary"
+                                onclick="NotificationManager.send('Test Notification', 'This is a test notification from MyDiary!')"
+                                style="width: 100%; font-size: 0.85rem; padding: 10px;">Send Test Notification</button>
+                        </div>
+                    </div>
+
+                    <!-- App Info -->
+                    <div class="card settings-card" style="margin-bottom: 20px;">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-circle-info"
+                                    style="margin-right: 10px; color: var(--text-dark);"></i> App Info</h3>
+                        </div>
+                        <div class="setting-item" style="padding: 15px 0;">
+                            <p><strong>MyDiary</strong> v1.2.0</p>
+                            <p style="font-size: 0.85rem; color: var(--text-light); margin-top: 5px;">Your messy life,
+                                organized.</p>
+                        </div>
+                    </div>
+
+                    <!-- Appearance Settings -->
+                    <div class="card settings-card" style="margin-bottom: 20px;">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-palette" style="margin-right: 10px; color: #e17055;"></i>
+                                Appearance</h3>
+                        </div>
+
+                        <!-- Dark Mode -->
+                        <div class="setting-item"
+                            style="display: flex; justify-content: space-between; align-items: center; padding: 15px 0; border-bottom: 1px solid #f1f2f6;">
+                            <div>
+                                <h4 style="font-size: 1rem; margin-bottom: 5px;">Dark Mode</h4>
+                                <p style="font-size: 0.85rem; color: var(--text-light);">Easier on the eyes at night.
+                                </p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="setting-darktree-toggle"
+                                    onchange="toggleDarkMode(this.checked)">
+                                <span class="slider round"></span>
+                            </label>
+                        </div>
+
+                        <!-- Font Size -->
+                        <div class="setting-item" style="padding: 15px 0;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                                <h4 style="font-size: 1rem;">Font Size</h4>
+                                <span id="font-size-label"
+                                    style="font-size: 0.85rem; color: var(--secondary-accent); font-weight: 600;">16px</span>
+                            </div>
+                            <input type="range" id="setting-fontsize-range" min="12" max="24" step="1" value="16"
+                                style="width: 100%; cursor: pointer;" oninput="updateFontSize(this.value)">
+                            <div
+                                style="display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-light); margin-top: 5px;">
+                                <span>Small</span>
+                                <span>Large</span>
+                            </div>
+                        </div>
+
+                        <!-- Theme Selection -->
+                        <div class="setting-item"
+                            style="padding: 15px 0; border-top: 1px solid #f1f2f6; margin-top: 10px;">
+                            <h4 style="font-size: 1rem; margin-bottom: 15px;">App Theme</h4>
+                            <div
+                                style="display: flex; gap: 20px; overflow-x: auto; padding-bottom: 5px; justify-content: space-around;">
+                                <div style="display: flex; flex-direction: column; align-items: center; gap: 5px;">
+                                    <button onclick="window.setTheme('default')"
+                                        style="width: 45px; height: 45px; border-radius: 50%; border: 3px solid #dfe6e9; background: linear-gradient(135deg, #6c5ce7, #a29bfe); cursor: pointer; transition: transform 0.2s; box-shadow: 0 4px 10px rgba(108, 92, 231, 0.2);"
+                                        onmouseover="this.style.transform='scale(1.1)'"
+                                        onmouseout="this.style.transform='scale(1)'"
+                                        title="Default (Blue/Purple)"></button>
+                                    <span
+                                        style="font-size: 0.75rem; color: var(--text-light); font-weight: 600;">Default</span>
+                                </div>
+                                <div style="display: flex; flex-direction: column; align-items: center; gap: 5px;">
+                                    <button onclick="window.setTheme('pink')"
+                                        style="width: 45px; height: 45px; border-radius: 50%; border: 3px solid #dfe6e9; background: linear-gradient(135deg, #ff7675, #ffeaa7); cursor: pointer; transition: transform 0.2s; box-shadow: 0 4px 10px rgba(255, 118, 117, 0.2);"
+                                        onmouseover="this.style.transform='scale(1.1)'"
+                                        onmouseout="this.style.transform='scale(1)'" title="Pink"></button>
+                                    <span
+                                        style="font-size: 0.75rem; color: var(--text-light); font-weight: 600;">Pink</span>
+                                </div>
+                                <div style="display: flex; flex-direction: column; align-items: center; gap: 5px;">
+                                    <button onclick="window.setTheme('mint')"
+                                        style="width: 45px; height: 45px; border-radius: 50%; border: 3px solid #dfe6e9; background: linear-gradient(135deg, #00b894, #55efc4); cursor: pointer; transition: transform 0.2s; box-shadow: 0 4px 10px rgba(0, 184, 148, 0.2);"
+                                        onmouseover="this.style.transform='scale(1.1)'"
+                                        onmouseout="this.style.transform='scale(1)'" title="Mint"></button>
+                                    <span
+                                        style="font-size: 0.75rem; color: var(--text-light); font-weight: 600;">Mint</span>
+                                </div>
+                                <div style="display: flex; flex-direction: column; align-items: center; gap: 5px;">
+                                    <button onclick="window.setTheme('vintage')"
+                                        style="width: 45px; height: 45px; border-radius: 50%; border: 3px solid #dfe6e9; background: #d4ac0d; cursor: pointer; position: relative; display: flex; align-items: center; justify-content: center; transition: transform 0.2s; box-shadow: 0 4px 10px rgba(212, 172, 13, 0.2);"
+                                        onmouseover="this.style.transform='scale(1.1)'"
+                                        onmouseout="this.style.transform='scale(1)'" title="Vintage"><i
+                                            class="fa-solid fa-scroll"
+                                            style="color: white; font-size: 1rem;"></i></button>
+                                    <span
+                                        style="font-size: 0.75rem; color: var(--text-light); font-weight: 600;">Vintage</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Category Management -->
+                    <div class="card settings-card" style="margin-bottom: 20px;">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-tags" style="margin-right: 10px; color: #0984e3;"></i> Category
+                                Manager</h3>
+                        </div>
+                        <div id="settings-category-list"
+                            style="display: flex; flex-direction: column; gap: 15px; padding-top: 10px;">
+                            <!-- Categories dynamically rendered -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- UNIVERSAL MODAL -->
+    <div id="universal-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title">New Item</h3>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <form id="modal-form">
+                <!-- Dynamic Content Injected JS -->
+                <div id="modal-body"></div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="closeModal()"
+                        oncontextmenu="return false;">Cancel</button>
+                    <button type="submit" class="btn-primary">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+
+    <!-- Audio Elements -->
+    <audio id="alarm-sound"></audio>
+
+    <!-- Script -->
+    <script src="script.js"></script>
+    <script src="fullscreen_helper.js"></script>
+    <script src="drawing-mode.js"></script>
+
+    <script>
+        // 모달(팝업) 닫기 시 화면이 불투명하게 남는 문제 해결 스크립트
+        const modalOverlay = document.getElementById('universal-modal');
+
+        // 기존 closeModal 함수를 보완하여 오버레이가 확실히 사라지도록 강제 설정
+        const originalCloseModal = window.closeModal;
+        window.closeModal = function () {
+            if (typeof originalCloseModal === 'function') originalCloseModal();
+            if (modalOverlay) modalOverlay.classList.add('hidden');
+
+            // Show wandering companion again
+            const companion = document.getElementById('wandering-companion');
+            if (companion) companion.style.display = 'block';
+        };
+
+        // 모달 배경(어두운 영역)을 클릭했을 때도 닫히도록 기능 추가
+        if (modalOverlay) {
+            modalOverlay.addEventListener('click', function (e) {
+                if (e.target === modalOverlay) window.closeModal();
+            });
+        }
+
+        // Manifest Injection (Prevent CORS error on file://)
+        if (!window.location.protocol.startsWith('file')) {
+            const link = document.createElement('link');
+            link.rel = 'manifest';
+            link.href = 'manifest.json';
+            document.head.appendChild(link);
+        }
+
+        // Service Worker Registration
+        if ('serviceWorker' in navigator && !window.location.protocol.startsWith('file')) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then(reg => console.log('Service Worker registered!'))
+                    .catch(err => console.log('Service Worker registration failed:', err));
+            });
+        }
+    </script>
+</body>
+
+</html>

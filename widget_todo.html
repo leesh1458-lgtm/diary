@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ToDo Widget</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --widget-bg: rgba(20, 20, 22, 0.95);
+            --item-bg: rgba(255, 255, 255, 0.05);
+            --accent: #d4f265;
+            --text: #ffffff;
+            --text-dim: rgba(255, 255, 255, 0.6);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: transparent;
+            font-family: 'Outfit', sans-serif;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+            overflow: hidden;
+        }
+
+        .widget-container {
+            width: 100%;
+            height: 100%;
+            background: var(--widget-bg);
+            border-radius: 28px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            color: var(--text);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 0 5px;
+        }
+
+        .header h2 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .add-btn {
+            width: 28px;
+            height: 28px;
+            background: rgba(255, 255, 255, 0.15);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .add-btn:active {
+            transform: scale(0.9);
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        .list-container {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            padding-right: 5px;
+        }
+
+        /* Scrollbar */
+        .list-container::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .list-container::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        .todo-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            transition: background 0.2s;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .todo-item:last-child {
+            border-bottom: none;
+        }
+
+        .check-circle {
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .todo-item.completed .check-circle {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .todo-item.completed .check-circle::after {
+            content: '\f00c';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            font-size: 10px;
+            color: #1a1a1c;
+        }
+
+        .item-text {
+            font-size: 0.95rem;
+            font-weight: 400;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .todo-item.completed .item-text {
+            color: var(--text-dim);
+            text-decoration: line-through;
+        }
+
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            opacity: 0.4;
+            gap: 10px;
+        }
+
+        .empty-state i {
+            font-size: 2rem;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="widget-container" id="widget-body">
+        <div class="header">
+            <h2 id="widget-title">전체</h2>
+            <button class="add-btn" onclick="goToApp('new_todo')">
+                <i class="fa-solid fa-plus"></i>
+            </button>
+        </div>
+
+        <div class="list-container" id="list-container">
+            <!-- Items injected here -->
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'todo';
+
+        function getData() {
+            try {
+                return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+            } catch {
+                return [];
+            }
+        }
+
+        function renderList() {
+            const list = getData();
+            const container = document.getElementById('list-container');
+            const titleEl = document.getElementById('widget-title');
+
+            // Only show pending or recent tasks
+            const activeTasks = list.filter(t => !t.completed).slice(0, 10);
+            const totalCount = list.filter(t => !t.completed).length;
+
+            if (totalCount > 0) {
+                titleEl.textContent = `전체 (${totalCount})`;
+            }
+
+            if (activeTasks.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fa-solid fa-list-check"></i>
+                        <p>할 일이 없습니다</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = activeTasks.map(item => `
+                <a href="index.html?view=todo&id=${item.id}" class="todo-item ${item.completed ? 'completed' : ''}" target="_top">
+                    <div class="check-circle"></div>
+                    <span class="item-text">${item.title}</span>
+                </a>
+            `).join('');
+        }
+
+        function goToApp(action) {
+            window.top.location.href = 'index.html?action=' + action;
+        }
+
+        // Listen for storage changes from other tabs
+        window.addEventListener('storage', (e) => {
+            if (e.key === STORAGE_KEY) renderList();
+        });
+
+        // Initial render
+        renderList();
+
+        // Auto-refresh every 30 seconds
+        setInterval(renderList, 30000);
+    </script>
+</body>
+
+</html>

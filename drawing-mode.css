@@ -1,0 +1,87 @@
+/* --- 드로잉 모드 전용 스타일 --- */
+
+/* Integrated Overlay Mode: Don't hide the real book behind the drawing */
+.diary-drawing-mode-active #diary-drawing-scroll-wrapper {
+    position: absolute !important;
+    top: 0;
+    left: 0;
+    width: 100% !important;
+    height: 100% !important;
+    background: transparent !important;
+    overflow: hidden !important;
+    z-index: 100 !important;
+    pointer-events: none !important;
+    /* Wrapper passes through clicks */
+}
+
+.diary-drawing-mode-active #diary-drawing-container {
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 100% !important;
+    background: transparent !important;
+    pointer-events: auto !important;
+    touch-action: none !important;
+    /* Container catches drawing events */
+}
+
+/* Ensure canvas receives no native touch actions and is transparent */
+.diary-drawing-mode-active #diary-sketch-canvas,
+.diary-drawing-mode-active #diary-bg-canvas {
+    background: transparent !important;
+    touch-action: none !important;
+}
+
+/* 드로잉 툴바 스타일 */
+#diary-drawing-tools {
+    position: relative !important;
+    z-index: 2005 !important;
+    width: 100% !important;
+    border-radius: 12px !important;
+    border: 1px solid rgba(0, 0, 0, 0.05) !important;
+    margin-bottom: 15px !important;
+    display: none;
+    /* JS will show this as flex */
+}
+
+/* 드로잉 모드일 때 바디 전체의 텍스트 선택 및 터치 호출 차단 (팝업 방지) */
+body.diary-drawing-mode-active,
+body.diary-drawing-mode-active * {
+    -webkit-touch-callout: none !important;
+    -webkit-user-select: none !important;
+    user-select: none !important;
+}
+
+/* iOS 텍스트 선택 메뉴 및 돋보기 완전히 차단 */
+.diary-drawing-mode-active,
+.diary-drawing-mode-active * {
+    -webkit-touch-callout: none !important;
+    -webkit-user-select: none !important;
+    user-select: none !important;
+    -webkit-tap-highlight-color: transparent !important;
+}
+
+/* --- THEME SPECIFIC TOOLS STYLING --- */
+.bible-theme.diary-drawing-mode-active #diary-drawing-tools {
+    background: rgba(253, 246, 227, 0.9) !important;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+.notebook-design-theme.diary-drawing-mode-active #diary-drawing-tools {
+    background: rgba(255, 255, 255, 0.9) !important;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+.regular-book-theme.diary-drawing-mode-active #diary-drawing-tools {
+    background: rgba(250, 250, 250, 0.9) !important;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+/* --- FORCE RESET TRANSFORMS --- */
+.diary-drawing-mode-active .diary-spread {
+    transform: none !important;
+    perspective: none !important;
+    pointer-events: auto !important;
+}

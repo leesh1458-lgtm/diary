@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Finance Widget</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: transparent;
+            font-family: 'Outfit', sans-serif;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            padding: 10px;
+        }
+
+        .widget-card {
+            width: 100%;
+            height: 100%;
+            max-width: 400px;
+            max-height: 400px;
+            background: white;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #2d3436;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .icon-box {
+            width: 32px;
+            height: 32px;
+            background: #e0f2f1;
+            color: #009688;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+        }
+
+        .add-btn {
+            background: #f1f2f6;
+            border: none;
+            color: #2d3436;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+
+        .add-btn:active {
+            background: #dfe6e9;
+        }
+
+        .total-display {
+            text-align: center;
+            padding: 10px 0 20px 0;
+            border-bottom: 1px solid #f1f2f6;
+            margin-bottom: 15px;
+        }
+
+        .total-label {
+            font-size: 0.85rem;
+            color: #b2bec3;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .total-amount {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #2d3436;
+        }
+
+        .list-container {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding-right: 5px;
+        }
+
+        .list-container::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .list-container::-webkit-scrollbar-thumb {
+            background: #f1f2f6;
+            border-radius: 4px;
+        }
+
+        .item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px dashed #f1f2f6;
+        }
+
+        .item:last-child {
+            border-bottom: none;
+        }
+
+        .item-left {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .item-desc {
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: #2d3436;
+        }
+
+        .item-cat {
+            font-size: 0.75rem;
+            color: #b2bec3;
+        }
+
+        .item-amt {
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        .expense {
+            color: #d63031;
+        }
+
+        .income {
+            color: #00b894;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #b2bec3;
+            font-size: 0.9rem;
+            margin-top: 30px;
+        }
+
+        .date-badge {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #f1f2f6;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #636e72;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="widget-card">
+        <div class="date-badge" id="date-display">Today</div>
+        <div class="header">
+            <div class="title">
+                <div class="icon-box"><i class="fa-solid fa-wallet"></i></div>
+                <span>Spending</span>
+            </div>
+            <button class="add-btn" onclick="openFullApp()"><i class="fa-solid fa-plus"></i></button>
+        </div>
+
+        <div class="total-display">
+            <div class="total-label">Today's Total</div>
+            <div class="total-amount" id="total-amount">₩0</div>
+        </div>
+
+        <div class="list-container" id="list-container">
+            <!-- Items -->
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'finance';
+
+        function getTodayString() {
+            const d = new Date();
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+        }
+
+        function getData() {
+            try {
+                return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+            } catch {
+                return [];
+            }
+        }
+
+        function openFullApp() {
+            window.location.href = './index.html?action=add_expense';
+        }
+
+        function render() {
+            const todayStr = getTodayString();
+            document.getElementById('date-display').textContent = todayStr;
+
+            const allData = getData();
+            const todayData = allData.filter(item => item.date === todayStr);
+
+            // Calculate Total Expense
+            const todayExpense = todayData
+                .filter(item => item.type === 'expense')
+                .reduce((acc, curr) => acc + parseFloat(curr.amount), 0);
+
+            document.getElementById('total-amount').textContent = '₩' + todayExpense.toLocaleString();
+
+            const container = document.getElementById('list-container');
+
+            if (todayData.length === 0) {
+                container.innerHTML = '<div class="empty-state">No transaction today.</div>';
+                return;
+            }
+
+            // Recent first
+            todayData.sort((a, b) => b.id - a.id);
+
+            container.innerHTML = todayData.map(item => `
+                <div class="item">
+                    <div class="item-left">
+                        <span class="item-desc">${item.desc}</span>
+                        <span class="item-cat">${item.category}</span>
+                    </div>
+                    <span class="item-amt ${item.type === 'income' ? 'income' : 'expense'}">
+                        ${item.type === 'income' ? '+' : '-'}₩${parseInt(item.amount).toLocaleString()}
+                    </span>
+                </div>
+            `).join('');
+        }
+
+        render();
+        window.addEventListener('focus', render);
+    </script>
+</body>
+
+</html>

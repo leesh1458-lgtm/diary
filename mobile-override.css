@@ -1,0 +1,681 @@
+﻿/* 紐⑤컮??諛??쒕툝由??꾩씠?⑤뱶 ??紐⑤뜽 ?ы븿) ?ㅼ씠?대━ 紐⑤떖 媛뺤젣 ?ㅽ???*/
+@media (max-width: 1366px) {
+
+    /* ===== 紐⑤떖 ?꾩껜 (硫붾え, ?대깽?????쇰컲 紐⑤떖?? ===== */
+    #universal-modal .modal-content {
+        width: 92vw !important;
+        max-width: 500px !important;
+        height: auto !important;
+        max-height: 90vh !important;
+        padding: 20px !important;
+        margin: auto !important;
+        display: flex !important;
+        flex-direction: column !important;
+        box-sizing: border-box !important;
+        border-radius: 20px !important;
+        background: #fff !important;
+    }
+
+    /* ?ㅼ씠?대━ 紐⑤떖 ?쒖꽦????- ?꾩껜 ?붾㈃ */
+    #universal-modal .modal-content.diary-modal-active,
+    .modal-content.diary-modal-active {
+        width: 100vw !important;
+        max-width: 100vw !important;
+        height: 100vh !important;
+        max-height: 100vh !important;
+        padding: 40px 0 0 0 !important;
+        /* Top padding to prevent header overlap */
+        margin: 0 !important;
+        border-radius: 0 !important;
+        background: #fafafa !important;
+    }
+
+    /* ===== ?ㅼ씠?대━ ?ㅽ봽?덈뱶 - ?몃줈 諛⑺뼢?쇰줈 蹂寃?===== */
+    /* ===== ?ㅼ씠?대━ ?ㅽ봽?덈뱶 - 媛濡?諛⑺뼢 ?좎? (?ㅽ겕濡?媛?? ===== */
+    /* ===== ?ㅼ씠?대━ ?ㅽ봽?덈뱶 - 梨??쇱묠 ?④낵 (媛濡??ㅽ깮 / ?ъ씠??諛붿씠 ?ъ씠?? ===== */
+    .diary-spread,
+    .diary-modal-active .diary-spread,
+    .bible-theme .diary-spread,
+    .regular-book-theme .diary-spread {
+        width: 100% !important;
+        max-width: 100% !important;
+        height: 100% !important;
+        min-height: 80vh !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: stretch !important;
+        justify-content: center !important;
+        overflow: hidden !important;
+        gap: 0 !important;
+        box-sizing: border-box !important;
+        background: transparent !important;
+    }
+
+    /* 媛ㅻ윮????紐⑤컮?쇳룿(768px ?댄븯) ?뱁솕: ?몃줈 ?덉씠?꾩썐?쇰줈 蹂寃?*/
+    @media (max-width: 768px) {
+
+        .diary-spread,
+        .diary-modal-active .diary-spread,
+        .bible-theme .diary-spread,
+        .regular-book-theme .diary-spread {
+            flex-direction: column !important;
+            align-items: center !important;
+            overflow-y: auto !important;
+            height: auto !important;
+        }
+
+        .diary-page {
+            flex: 0 0 auto !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            min-height: 80vh !important;
+            /* ?섏씠吏 理쒖냼 ?믪씠 ?곹뼢 */
+            margin-bottom: 30px !important;
+            display: flex !important;
+            flex-direction: column !important;
+        }
+
+        .diary-page-content-wrapper,
+        .diary-content {
+            flex: 1 !important;
+            display: flex !important;
+            flex-direction: column !important;
+            min-height: 100% !important;
+            /* 遺紐??믪씠留뚰겮 ?뺤옣 */
+        }
+
+        /* 紐⑤컮???몃줈 紐⑤뱶?먯꽌 以묒븰??諛??섏씠吏 援닿끝 ?④낵 ?쒓굅 */
+        .diary-spread::after {
+            display: none !important;
+        }
+
+        .diary-page.left,
+        .diary-page.right {
+            border: none !important;
+            border-radius: 10px !important;
+            /* 媛쒕퀎 ?섏씠吏 ?κ?寃?*/
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1) !important;
+            /* 媛踰쇱슫 洹몃┝?먮쭔 ?좎? */
+        }
+
+        /* 紐⑤컮??蹂몃Ц ?쒖옉 ?꾩튂 諛??고듃 ?ш린 議곗젙 */
+        .diary-content,
+        .diary-content p,
+        .diary-content div {
+            padding-left: 5px !important;
+            padding-right: 5px !important;
+            /* 醫뚯슦 ?щ갚 理쒖냼??*/
+            margin-left: 0 !important;
+            margin-right: 0 !important;
+        }
+
+        .diary-content {
+            padding-top: 10px !important;
+            padding-bottom: 40px !important;
+            font-size: 1rem !important;
+            /* ???묒? ?고듃 ?ш린 */
+            line-height: 26px !important;
+            /* 以?媛꾧꺽 誘몄꽭 議곗젙 */
+            background-size: 100% 26px !important;
+            /* 以?媛꾧꺽 ?숆린??*/
+            text-indent: 0 !important;
+        }
+
+        /* ?고듃 ?ш린 媛뺤젣 ?곸슜 (Quill ?대? ?붿냼 ?ы븿) */
+        .diary-content *,
+        .ql-editor * {
+            font-size: 1rem !important;
+        }
+
+        /* ?ㅻ뜑 ?곸뿭 醫뚯슦 ?щ갚??蹂몃Ц怨??뺣젹 */
+        .diary-date-header,
+        .diary-header-section {
+            padding-left: 15px !important;
+            padding-right: 15px !important;
+        }
+
+        .diary-header-section {
+            padding-top: 20px !important;
+            padding-bottom: 10px !important;
+        }
+
+        .diary-title-viewer {
+            font-size: 1.6rem !important;
+            /* ?쒕ぉ ?ш린 異뺤냼 */
+            padding-left: 0 !important;
+            padding-right: 0 !important;
+            padding-bottom: 15px !important;
+        }
+
+        .diary-date-header div div:first-child {
+            font-size: 0.85rem !important;
+            /* ?붿씪 ?고듃 異뺤냼 */
+        }
+
+        .diary-date-header div div:last-child {
+            font-size: 1.2rem !important;
+            /* ?좎쭨 ?고듃 異뺤냼 */
+        }
+    }
+
+    /* ?띿뒪??紐⑤뱶?먯꽌???섏씠吏 媛濡??덈퉬 (iPad ???쒕툝由?理쒖쟻?? 768px 珥덇낵) */
+    @media (min-width: 769px) {
+        .diary-page {
+            flex: 0 0 50% !important;
+            /* 醫뚯슦 2?섏씠吏瑜????붾㈃???뺥솗???덈컲??*/
+            width: 50% !important;
+            max-width: 50% !important;
+        }
+    }
+
+    .diary-page {
+        min-height: 70vh !important;
+        height: auto !important;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15) !important;
+        overflow: hidden !important;
+        margin: 0 !important;
+        position: relative;
+        /* background-image: inherit ?쒓굅: JS ?몃씪???ㅽ????덉슜 */
+        transition: all 0.3s ease;
+    }
+
+    /* 醫뚯륫 ?섏씠吏: 梨낆쓽 ?쇱そ 援щ??ъ쭚 ?④낵 */
+    .diary-page.left {
+        border-radius: 10px 2px 2px 10px !important;
+        border-right: 1px solid rgba(0, 0, 0, 0.1) !important;
+        /* 以묒븰 梨낅벑 洹몃┝??*/
+        box-shadow: inset -15px 0 25px -15px rgba(0, 0, 0, 0.15), 2px 5px 15px rgba(0, 0, 0, 0.1) !important;
+    }
+
+    /* ?곗륫 ?섏씠吏: 梨낆쓽 ?ㅻⅨ履?援щ??ъ쭚 ?④낵 */
+    .diary-page.right {
+        border-radius: 2px 10px 10px 2px !important;
+        border-left: 1px solid rgba(0, 0, 0, 0.1) !important;
+        /* 以묒븰 梨낅벑 洹몃┝??*/
+        box-shadow: inset 15px 0 25px -15px rgba(0, 0, 0, 0.15), 2px 5px 15px rgba(0, 0, 0, 0.1) !important;
+    }
+
+    /* 梨낅벑 (Spine) ?쒓컖??- ?섏씠吏 ?ъ씠???꾩＜ ?뉗? ??*/
+    .diary-spread::after {
+        content: "";
+        position: absolute;
+        top: 20px;
+        bottom: 20px;
+        left: 50%;
+        width: 1px;
+        background: rgba(0, 0, 0, 0.05);
+        z-index: 20;
+    }
+
+
+    /* ??768px ?댄븯)?먯꽌留?留?諛붿씤???④? 泥섎━ */
+    @media (max-width: 768px) {
+        .ring-binder {
+            display: none !important;
+        }
+    }
+
+    /* ?쒕툝由??꾩씠?⑤뱶) ?댁긽?먯꽌??留?諛붿씤???쒖떆 */
+    .ring-binder {
+        display: flex !important;
+        z-index: 100 !important;
+        opacity: 0.8;
+    }
+
+    /* ===== ?명듃遺??뚮쭏 - 紐⑤컮???섎떒 鍮?怨듦컙 ?쒓굅 ===== */
+    .notebook-design-theme .diary-spread {
+        padding: 0 !important;
+    }
+
+    .notebook-design-theme .diary-page {
+        min-height: 0 !important;
+    }
+
+    /* ===== 醫뚯륫 ?섏씠吏 ???곷떒 媛꾧껐 ?대컮 ===== */
+    /* ===== 醫뚯륫 ?섏씠吏 ??蹂몃Ц ?곸뿭?쇰줈 蹂듭썝 ===== */
+    /* 醫뚯륫 ?섏씠吏 ?곸꽭 ?ㅽ????ъ젙??*/
+    .diary-page.left,
+    .diary-modal-active .diary-page.left,
+    .notebook-design-theme .diary-page.left,
+    .bible-theme .diary-page.left,
+    .regular-book-theme .diary-page.left {
+        display: flex !important;
+        flex-direction: column !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        overflow: visible !important;
+        visibility: visible !important;
+        border-bottom: none !important;
+        /* background-color: inherit ?쒓굅: ?뚮쭏蹂?諛곌꼍???щ┝/?붿씠?? ?좎? */
+    }
+
+    /* 醫뚯륫 ?섏씠吏 而⑦뀗痢??섑띁 */
+    .diary-page.left .diary-page-content-wrapper {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        overflow: visible !important;
+        width: 100% !important;
+        height: auto !important;
+    }
+
+    /* "Quick Tools" ??댄? ?띿뒪???④린湲?*/
+    .diary-config-scroll-area>div[style*="text-transform"] {
+        display: none !important;
+    }
+
+    /* diary-config-scroll-area - ?몃줈 ?뺣젹 ?좎? */
+    .diary-config-scroll-area {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        overflow: visible !important;
+        width: 100% !important;
+        height: auto !important;
+    }
+
+    /* ?대컮 ?꾩껜 ??而⑦뀒?대꼫 */
+    .diary-toolbar-rows {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 0 !important;
+        margin-bottom: 0 !important;
+        padding: 0 !important;
+    }
+
+    /* 媛??대컮 ??*/
+    .diary-toolbar-row {
+        display: flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+        padding: 6px 10px !important;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.04) !important;
+    }
+
+    .diary-toolbar-row:last-child {
+        border-bottom: none !important;
+    }
+
+    /* ?좎뵪 ??됲꽣 */
+    .diary-toolbar-row .weather-selector {
+        gap: 4px !important;
+        flex: 1 !important;
+    }
+
+    /* 紐⑤뱺 醫뚯륫 ?섏씠吏 踰꾪듉??*/
+    .diary-page.left button,
+    .diary-page.left .btn-secondary,
+    .diary-page.left .weather-icon-btn {
+        padding: 6px 8px !important;
+        font-size: 0.8rem !important;
+        min-height: 34px !important;
+        border-radius: 8px !important;
+    }
+
+    /* ?뚮쭏 踰꾪듉 ?쇰꺼 */
+    .theme-label {
+        font-size: 0.65rem !important;
+    }
+
+    /* ?ъ쭊 誘몃━蹂닿린 由ъ뒪??理쒖냼??*/
+    #diary-photos-preview-list {
+        margin-top: 0 !important;
+        max-height: 60px !important;
+        overflow-y: auto !important;
+    }
+
+    /* "No photos added yet" ?띿뒪???④린湲?*/
+    #diary-photos-preview-list:empty {
+        display: none !important;
+    }
+
+    /* Drawing Mode 踰꾪듉???덈뒗 config-footer ?④린湲?(紐⑤컮?쇱뿉??遺덊븘?? */
+    .diary-config-footer {
+        display: none !important;
+    }
+
+    /* FIX: Drawing Mode - On iPad, KEEP Left Page visible for Book Themes to show Header/Text context */
+    .diary-drawing-mode-active .diary-page.left,
+    body.diary-drawing-mode-active .diary-page.left {
+        /* Not hidden anymore on iPad */
+        display: flex !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        width: 50% !important;
+        flex: 0 0 50% !important;
+    }
+
+    /* ===== ?깃꼍/?대옒???뚮쭏 - 紐⑤컮???낅젰&酉곗뼱 ?곸뿭 ?鍮?媛쒖꽑 ===== */
+    /* ?깃꼍 ?뚮쭏: 紐⑤뱺 diary-page 諛곌꼍??諛앷쾶 媛뺤젣 (?먮뵒??+ 酉곗뼱) */
+    /* ?깃꼍 ?뚮쭏: 紐⑤뱺 diary-page 諛곌꼍??諛앷쾶 媛뺤젣 (?먮뵒??+ 酉곗뼱) */
+    .bible-theme .diary-page {
+        background-color: #fdf6e3 !important;
+        /* ?띿? ?쇱씤 ?좎?瑜??꾪빐 background-image: none ?쒓굅 */
+        /* background-image: none !important; */
+    }
+
+    .bible-theme .diary-page .diary-page-content-wrapper {
+        background-color: #fdf6e3 !important;
+    }
+
+    .bible-theme .diary-page .lined-paper {
+        background-color: #fdf6e3 !important;
+    }
+
+    /* Ensure content containers don't accidentally hide background lines */
+    .bible-theme .diary-page-content-wrapper,
+    .regular-book-theme .diary-page-content-wrapper {
+        background-color: transparent !important;
+    }
+
+    .bible-theme .ql-editor,
+    .bible-theme .ql-editor p,
+    .bible-theme .ql-editor span {
+        color: #3a2518 !important;
+    }
+
+    .bible-theme .diary-title-input {
+        color: #3a2518 !important;
+        background-color: transparent !important;
+    }
+
+    .bible-theme .diary-header-section label {
+        color: #6b4530 !important;
+    }
+
+    /* ?깃꼍 ?뚮쭏: Quill ?대컮 ?꾩씠肄?媛?쒖꽦 */
+    .bible-theme .ql-toolbar button .ql-stroke {
+        stroke: #5b4636 !important;
+    }
+
+    .bible-theme .ql-toolbar button .ql-fill {
+        fill: #5b4636 !important;
+    }
+
+    .bible-theme .ql-toolbar .ql-picker-label {
+        color: #5b4636 !important;
+    }
+
+    /* ?깃꼍 ?뚮쭏 酉곗뼱: ?띿뒪???鍮?媛뺥솕 */
+    .bible-theme .diary-content {
+        color: #3a2518 !important;
+    }
+
+    .bible-theme .diary-content p,
+    .bible-theme .diary-content div,
+    .bible-theme .diary-content span {
+        color: #3a2518 !important;
+    }
+
+    .bible-theme .diary-title-viewer {
+        color: #3a2518 !important;
+    }
+
+    /* ?깃꼍 ?뚮쭏 酉곗뼱: ?좎쭨/?붿씪 ?띿뒪??*/
+    .bible-theme .diary-date-header div {
+        color: #6b4530 !important;
+    }
+
+    /* ?대옒???뚮쭏: 紐⑤뱺 diary-page 諛곌꼍 諛앷쾶 */
+    .regular-book-theme .diary-page {
+        background-color: #faf8f5 !important;
+        /* ?띿? ?쇱씤 ?좎?瑜??꾪빐 background-image: none ?쒓굅 */
+        /* background-image: none !important; */
+    }
+
+    .regular-book-theme .diary-page .diary-page-content-wrapper {
+        background-color: #faf8f5 !important;
+    }
+
+    .regular-book-theme .diary-page .lined-paper {
+        background-color: #faf8f5 !important;
+    }
+
+    /* ?곗륫 ?섏씠吏 ?곸꽭 ?ㅽ????ъ“??*/
+    .regular-book-theme .diary-page.right,
+    .bible-theme .diary-page.right,
+    .notebook-design-theme .diary-page.right {
+        background-image: inherit !important;
+        border-top: none !important;
+        margin-top: 0 !important;
+    }
+
+    /* ===== ?ㅻ뜑/?쒕ぉ ?곸뿭 理쒖냼??===== */
+    .diary-header-section {
+        margin-bottom: 3px !important;
+        padding: 3px 0 !important;
+        min-height: 0 !important;
+        flex: 0 0 auto !important;
+    }
+
+    .diary-header-section>* {
+        margin-bottom: 2px !important;
+        margin-top: 0 !important;
+    }
+
+    .diary-title-input {
+        padding: 5px 3px !important;
+        margin: 2px 0 !important;
+        font-size: 1rem !important;
+    }
+
+    /* ===== ?먮뵒???곸뿭 ===== */
+    #diary-editor-outer-container {
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+        max-height: calc(100vh - 380px) !important;
+        display: flex !important;
+        flex-direction: column !important;
+    }
+
+    #editor-container {
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+        display: flex !important;
+        flex-direction: column !important;
+    }
+
+    .ql-toolbar {
+        padding: 3px 5px !important;
+        margin: 0 !important;
+        flex: 0 0 auto !important;
+        border-radius: 8px 8px 0 0 !important;
+        background: rgba(0, 0, 0, 0.02) !important;
+    }
+
+    .ql-container {
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+        border-radius: 0 0 8px 8px !important;
+    }
+
+    .ql-editor {
+        padding: 8px !important;
+        min-height: 80px !important;
+        line-height: 2.4rem !important;
+        padding-bottom: 4px !important;
+    }
+
+    .ql-editor p {
+        margin-bottom: 2px !important;
+        padding-bottom: 2px !important;
+    }
+
+    /* ===== ?섏씠吏?而⑦듃濡?- ?섎떒 怨좎젙 ===== */
+    .diary-paging-controls {
+        flex: 0 0 auto !important;
+        padding: 6px 10px !important;
+        margin: 0 !important;
+        min-height: 0 !important;
+        border-top: 1px solid rgba(0, 0, 0, 0.08) !important;
+        background: transparent !important;
+    }
+
+    /* ===== ?ㅼ씠?대━ ?꾩슜 紐⑤떖 ?ㅻ뜑/?명꽣 理쒖냼??===== */
+    .diary-modal-active .modal-header {
+        padding: 5px 8px !important;
+        margin-bottom: 0 !important;
+        min-height: 0 !important;
+    }
+
+    .diary-modal-active .modal-header h3 {
+        font-size: 1rem !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .diary-modal-active .close-btn {
+        padding: 3px !important;
+        font-size: 1.2rem !important;
+    }
+
+    .diary-modal-active .modal-footer {
+        padding: 5px 8px !important;
+        margin-top: 0 !important;
+        gap: 5px !important;
+    }
+
+    .diary-modal-active .modal-footer .btn-secondary,
+    .diary-modal-active .modal-footer .btn-primary {
+        padding: 6px 12px !important;
+        font-size: 0.85rem !important;
+    }
+
+    /* 蹂몃Ц ?고듃 諛??щ갚 理쒖쟻??(?쒕툝由?iPad?? */
+    .bible-theme .diary-content,
+    .regular-book-theme .diary-content {
+        font-size: 1.2rem !important;
+        /* 紐⑤컮?쇰낫???ш쾶, ?곗뒪?ы깙蹂대떎 ?묎쾶 */
+        line-height: 1.8 !important;
+        padding: 15px 35px !important;
+        /* ?볦? ?붾㈃??留욎떠 ?щ갚 ?뺣? */
+    }
+
+    /* lined-paper 諛곌꼍 ?믪씠 ?먮룞 */
+    .lined-paper {
+        min-height: 70vh !important;
+        height: auto !important;
+        flex: 1 1 auto !important;
+        max-height: none !important;
+        overflow: visible !important;
+    }
+
+    /* ===== ?쒕줈??紐⑤뱶 ===== */
+    .modal-content.diary-drawing-mode-active {
+        width: 100vw !important;
+        max-width: 100vw !important;
+        height: 100vh !important;
+        max-height: 100vh !important;
+        padding: 0 !important;
+    }
+
+    .diary-drawing-mode-active .diary-page {
+        width: 100% !important;
+        max-width: 100% !important;
+        padding: 0 !important;
+    }
+
+    .diary-drawing-mode-active #diary-drawing-scroll-wrapper {
+        width: 100% !important;
+        max-width: 100% !important;
+        height: 100% !important;
+    }
+
+    .diary-drawing-mode-active #diary-drawing-container {
+        width: 100% !important;
+        min-width: 100% !important;
+    }
+
+    .diary-drawing-mode-active #diary-sketch-canvas {
+        width: 100% !important;
+        touch-action: none !important;
+    }
+
+    .diary-drawing-mode-active #diary-drawing-tools {
+        pointer-events: auto !important;
+        z-index: 10000 !important;
+        position: sticky !important;
+        top: 0 !important;
+        background: rgba(255, 255, 255, 0.95) !important;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1) !important;
+        display: flex !important;
+    }
+
+
+    /* ===== ?ㅼ씠?대━ ?낅젰 ?꾨뱶 ?꾨컲 ===== */
+    .diary-modal-active .form-control,
+    .diary-modal-active input[type="text"],
+    .diary-modal-active textarea {
+        padding: 5px !important;
+        margin: 2px 0 !important;
+    }
+
+    /* ===== ?ㅼ씠?대━ ?곷떒 而⑦듃濡?(?ㅻ뜑) 紐⑤컮??理쒖쟻??===== */
+    .diary-top-controls {
+        flex-direction: column !important;
+        height: auto !important;
+        padding: 15px 10px !important;
+        gap: 15px !important;
+        background: rgba(255, 255, 255, 0.98) !important;
+        border-bottom: 1px solid #eee !important;
+        position: sticky !important;
+        top: 0 !important;
+        z-index: 1000 !important;
+    }
+
+    /* 1. ?곷떒 ?뺣낫 諛?痍⑥냼/?꾨즺 踰꾪듉 (泥?踰덉㎏ ?? */
+    .diary-top-controls>div:first-child {
+        width: 100% !important;
+        justify-content: space-between !important;
+        margin-right: 0 !important;
+        border-bottom: 1px solid #f1f2f6;
+        padding-bottom: 10px;
+    }
+
+    /* 2. 以묒븰 ?대컮 ?곸뿭 (??踰덉㎏ ?? - 媛濡??ㅽ겕濡??덉슜 */
+    .diary-top-controls>div:nth-child(2) {
+        width: 100% !important;
+        flex: 0 0 auto !important;
+        padding: 0 !important;
+        overflow-x: auto !important;
+        justify-content: flex-start !important;
+        -webkit-overflow-scrolling: touch !important;
+        /* ?ㅽ겕濡ㅻ컮 ?④린湲?*/
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+
+    .diary-top-controls>div:nth-child(2)::-webkit-scrollbar {
+        display: none;
+    }
+
+    /* ?대컮 ?대? ?붿냼???뺣젹 */
+    .diary-top-controls>div:nth-child(2)>div {
+        flex-shrink: 0 !important;
+    }
+
+    /* 紐⑤컮?쇱뿉??以묐났???쒕ぉ ?낅젰 ?꾨뱶 ?④린湲?(?섏씠吏 ????댄? ?ъ슜 沅뚯옣) */
+    #diary-toolbar-title {
+        display: none !important;
+    }
+
+    /* 3. ?곗륫 ?ㅻ퉬寃뚯씠??(??踰덉㎏ ?? - 紐⑤컮?쇱뿉?쒕뒗 ?④? (?ㅼ??댄봽 ?ъ슜) */
+    .diary-top-controls>div:last-child {
+        display: none !important;
+    }
+
+    /* 酉곗뼱 ?댁슜 ?곸뿭 ?⑤뵫 ?ъ“??*/
+    .diary-modal-active .modal-content {
+        padding: 0 !important;
+        background: #fdfdfd !important;
+    }
+
+    .diary-modal-active #diary-spread-container {
+        padding-top: 10px !important;
+        padding-bottom: 50px !important;
+        /* ?섎떒 ?щ갚 ?뺣낫 */
+    }
+
+}

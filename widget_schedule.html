@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Schedule Widget</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: transparent;
+            font-family: 'Outfit', sans-serif;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            padding: 10px;
+        }
+
+        .widget-card {
+            width: 100%;
+            height: 100%;
+            max-width: 400px;
+            max-height: 400px;
+            background: white;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #2d3436;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .icon-box {
+            width: 32px;
+            height: 32px;
+            background: #e3f2fd;
+            color: #2196f3;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+        }
+
+        .add-btn {
+            background: #f1f2f6;
+            border: none;
+            color: #2d3436;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+
+        .add-btn:active {
+            background: #dfe6e9;
+        }
+
+        .date-display {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .today-text {
+            font-size: 0.9rem;
+            color: #636e72;
+            font-weight: 600;
+        }
+
+        .weather-info {
+            font-size: 0.8rem;
+            color: #b2bec3;
+            margin-top: 4px;
+        }
+
+        .list-container {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding-right: 5px;
+        }
+
+        .list-container::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .list-container::-webkit-scrollbar-thumb {
+            background: #f1f2f6;
+            border-radius: 4px;
+        }
+
+        .event-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            border-left: 4px solid #dfe6e9;
+            /* Default color */
+        }
+
+        .event-time {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #636e72;
+            min-width: 45px;
+            text-align: center;
+        }
+
+        .event-details {
+            flex: 1;
+        }
+
+        .event-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #2d3436;
+        }
+
+        .event-loc {
+            font-size: 0.75rem;
+            color: #b2bec3;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #b2bec3;
+            font-size: 0.9rem;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="widget-card">
+        <div class="header">
+            <div class="title">
+                <div class="icon-box"><i class="fa-regular fa-calendar-days"></i></div>
+                <span>Schedule</span>
+            </div>
+            <button class="add-btn" onclick="openFullApp()"><i class="fa-solid fa-plus"></i></button>
+        </div>
+
+        <div class="date-display">
+            <div class="today-text" id="today-text">Feb 20, Friday</div>
+            <div class="weather-info" id="weather-info">Loading...</div>
+        </div>
+
+        <div class="list-container" id="list-container">
+            <!-- Events -->
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'events';
+
+        function getTodayString() {
+            const d = new Date();
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+        }
+
+        function getData() {
+            try {
+                return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+            } catch {
+                return [];
+            }
+        }
+
+        function openFullApp() {
+            // Wait, manifest didn't have new_event, but I can add it to script handler
+            window.location.href = './index.html?action=new_event';
+        }
+
+        function render() {
+            const now = new Date();
+            const todayStr = getTodayString();
+
+            // Date Text
+            const options = { month: 'short', day: 'numeric', weekday: 'long' };
+            document.getElementById('today-text').textContent = now.toLocaleDateString('en-US', options);
+
+            // Weather (Try LocalStorage Cache if main app saved it)
+            // Main app doesn't seem to save weather globally in LS simply, but let's check 'weather_cache' or similar
+            // based on earlier greps, 'weather_cache' wasn't found.
+            // But main app likely fetches it live. Widget might be offline. 
+            // We'll leave "Check App" or try to read a known key if it exists.
+            // For now, let's just say "Open App for Weather" or hide it if empty.
+            const weatherCache = localStorage.getItem('last_known_weather');
+            if (weatherCache) {
+                document.getElementById('weather-info').textContent = weatherCache;
+            } else {
+                document.getElementById('weather-info').style.display = 'none';
+            }
+
+            const allEvents = getData();
+            // Filter events covering today
+            // Simple check: start <= today <= end OR date == today
+            const todayEvents = allEvents.filter(e => {
+                const s = e.startDate || e.date;
+                const end = e.endDate || e.date;
+                return s <= todayStr && end >= todayStr;
+            });
+
+            // Sort by start date
+            todayEvents.sort((a, b) => (a.startDate || a.date).localeCompare(b.startDate || b.date));
+
+            const container = document.getElementById('list-container');
+
+            if (todayEvents.length === 0) {
+                container.innerHTML = '<div class="empty-state">No events scheduled today.</div>';
+                return;
+            }
+
+            container.innerHTML = todayEvents.map(item => {
+                let borderCol = '#6c5ce7';
+                if (item.category === 'Work') borderCol = '#6c5ce7';
+                else if (item.category === 'Social') borderCol = '#fdcb6e';
+                else if (item.category === 'Personal') borderCol = '#00b894';
+                else if (item.category === 'Health') borderCol = '#d63031';
+
+                return `
+                <div class="event-item" style="border-left-color: ${borderCol}">
+                    <div class="event-time">
+                        ${item.startDate === item.endDate || !item.endDate ? 'All Day' : 'Range'}
+                    </div>
+                    <div class="event-details">
+                        <div class="event-title">${item.title}</div>
+                        <div class="event-loc">${item.category}</div>
+                    </div>
+                </div>
+            `}).join('');
+        }
+
+        render();
+        window.addEventListener('focus', render);
+    </script>
+</body>
+
+</html>

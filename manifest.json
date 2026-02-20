@@ -1,0 +1,166 @@
+{
+  "name": "My Diary",
+  "short_name": "MyDiary",
+  "description": "Professional Diary and Life Organizer",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#1f1f2e",
+  "theme_color": "#1f1f2e",
+  "icons": [
+    {
+      "src": "https://ui-avatars.com/api/?name=MD&background=d4f265&color=1f1f2e&size=192",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://ui-avatars.com/api/?name=MD&background=d4f265&color=1f1f2e&size=512",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "New Memo",
+      "short_name": "Memo",
+      "description": "Create a new sticky note",
+      "url": "./index.html?action=new_memo",
+      "icons": [
+        {
+          "src": "https://ui-avatars.com/api/?name=NM&background=ff7675&color=fff",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Add Expense",
+      "short_name": "Expense",
+      "description": "Log a finance transaction",
+      "url": "./index.html?action=add_expense",
+      "icons": [
+        {
+          "src": "https://ui-avatars.com/api/?name=F&background=00b894&color=fff",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Log Workout",
+      "short_name": "Workout",
+      "description": "Record an exercise session",
+      "url": "./index.html?action=log_workout",
+      "icons": [
+        {
+          "src": "https://ui-avatars.com/api/?name=E&background=ff7675&color=fff",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "New Diary",
+      "short_name": "Diary",
+      "description": "Write a new diary entry",
+      "url": "./index.html?action=new_diary",
+      "icons": [
+        {
+          "src": "https://ui-avatars.com/api/?name=D&background=6c5ce7&color=fff",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "View Widget",
+      "short_name": "Widgets",
+      "description": "Open sticky note widget",
+      "url": "./widget.html",
+      "icons": [
+        {
+          "src": "https://ui-avatars.com/api/?name=W&background=ffeaa7&color=2d3436",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Quick Memo Widget",
+      "short_name": "Memo Widget",
+      "description": "Open quick memo",
+      "url": "./widget_memo.html",
+      "icons": [
+        {
+          "src": "https://ui-avatars.com/api/?name=QM&background=fff9c4&color=5d4037",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "ToDo List Widget",
+      "short_name": "ToDo",
+      "description": "View active tasks",
+      "url": "./widget_todo.html",
+      "icons": [
+        {
+          "src": "https://ui-avatars.com/api/?name=TD&background=2c2c2e&color=ffffff",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ],
+  "widgets": [
+    {
+      "name": "ToDo List (Dark)",
+      "short_name": "ToDo",
+      "description": "갤럭시 스타일 할 일 목록 위젯",
+      "tag": "todo-list-widget",
+      "template": "widget_todo.html",
+      "ms_ac_template": "widget_todo.html",
+      "data": {
+        "content": "todo"
+      },
+      "type": "text/html",
+      "icons": [
+        {
+          "src": "https://ui-avatars.com/api/?name=TD&background=2c2c2e&color=ffffff&size=192",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Sticky Memo",
+      "short_name": "Memo",
+      "description": "포스트잇 스타일 빠른 메모",
+      "tag": "memo-widget",
+      "template": "widget_memo.html",
+      "ms_ac_template": "widget_memo.html",
+      "data": {
+        "content": "memo"
+      },
+      "type": "text/html",
+      "icons": [
+        {
+          "src": "https://ui-avatars.com/api/?name=QM&background=fff9c4&color=5d4037&size=192",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Today Schedule",
+      "short_name": "Schedule",
+      "description": "오늘의 일정 요약",
+      "tag": "schedule-widget",
+      "template": "widget_schedule.html",
+      "ms_ac_template": "widget_schedule.html",
+      "data": {
+        "content": "schedule"
+      },
+      "type": "text/html",
+      "icons": [
+        {
+          "src": "https://ui-avatars.com/api/?name=S&background=e3f2fd&color=1976d2&size=192",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}
